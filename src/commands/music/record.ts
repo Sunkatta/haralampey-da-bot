@@ -17,6 +17,6 @@ export default {
 
         recordingService.addRecordableUser(interaction.guildId!, interaction.user.id);
 
-        await interaction.reply('Listening!');
+        await interaction.reply(`Tuning in to the big beautiful voice of \`${interaction.user.displayName}\`...`);
     }
 };

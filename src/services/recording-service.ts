@@ -1,22 +1,23 @@
 import { EndBehaviorType, VoiceReceiver } from '@discordjs/voice';
 import { OpusEncoder } from '@discordjs/opus';
 import { User } from 'discord.js';
+import { Transform, pipeline } from 'node:stream';
 
 import {
     createWriteStream,
     promises as fs,
 } from 'node:fs';
 
-import { Transform, pipeline } from 'node:stream';
-
-
 export default class RecordingService {
     private SAMPLE_RATE = 48_000;
     private CHANNELS = 1;
     private BITS_PER_SAMPLE = 16;
 
-    // Dictionary in the form of guild_id: [user_ids]
+    // Dictionary in the form of guildId: [userIds]
     private recordableUsers: Map<string, Set<string>> = new Map<string, Set<string>>();
+
+    // Tracks active recording pipelines.
+    private activeRecordings: Set<string> = new Set<string>();
 
     addRecordableUser(guildId: string, userId: string) {
         if (!this.recordableUsers.has(guildId)) {
@@ -27,7 +28,21 @@ export default class RecordingService {
     }
 
     createListeningStream(receiver: VoiceReceiver, guildId: string, user: User) {
-        if (!this.recordableUserExists(guildId, user.id)) return;
+        if (!this.recordableUserExists(guildId, user.id)) {
+            console.warn(`User ${user.id} has not permitted recording.`);
+            return;
+        }
+
+        const recordingKey = `${guildId}:${user.id}`;
+
+        // Prevent overlapping recordings.
+        if (this.activeRecordings.has(recordingKey)) {
+            console.log(`Already recording user ${user.id}`);
+            return;
+        }
+
+        // Set immediately, before creating the pipeline.
+        this.activeRecordings.add(recordingKey);
 
         const opusStream = receiver.subscribe(user.id, {
             end: {
@@ -80,14 +95,12 @@ export default class RecordingService {
         console.log(`👂 Started recording ${filename}`);
 
         pipeline(opusStream, pcmStream, out, async (err) => {
-            if (err) {
-                console.warn(
-                    `❌ Error recording ${filename}: ${err.message}`,
-                );
-                return;
-            }
-
             try {
+                if (err) {
+                    console.warn(`❌ Error recording ${filename}: ${err.message}`);
+                    return;
+                }
+
                 const handle = await fs.open(filename, 'r+');
 
                 try {
@@ -100,16 +113,19 @@ export default class RecordingService {
                 console.log(`✅ Recorded ${filename}`);
             } catch (error) {
                 console.warn(`❌ Failed to finalize WAV: ${error}`);
+            } finally {
+                // Always release the recording lock.
+                this.activeRecordings.delete(recordingKey);
             }
         });
     }
 
-    private recordableUserExists(guildId: string, userId: string): boolean | undefined {
-        return this.recordableUsers.get(guildId)?.has(userId);
+    private recordableUserExists(guildId: string, userId: string): boolean {
+        return this.recordableUsers.get(guildId)?.has(userId) ?? false;
     }
 
     private getDisplayName(user: User) {
-        return (user.username ?? user?.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+        return (user.username ?? user.id).replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
     // Creates a standard 44-byte PCM WAV header.
