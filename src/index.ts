@@ -1,8 +1,9 @@
 import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Client, Collection, Events, GatewayIntentBits, MessageFlags, Snowflake } from 'discord.js';
+import { Client, Collection, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
 import { Command } from './interfaces/command';
+import RecordingService from './services/recording-service';
 
 // Extend the Discord.js Client interface
 declare module 'discord.js' {
@@ -18,7 +19,7 @@ dotenv.config({
 /**
  * The ids of the users that can be recorded by the bot.
  */
-const recordable = new Set<Snowflake>();
+const recordingService = new RecordingService();
 
 // Create a new client instance
 const client = new Client({
@@ -71,7 +72,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 
     try {
-        await command.execute(interaction, recordable);
+        await command.execute(interaction, recordingService);
     } catch (error) {
         console.error(error);
 

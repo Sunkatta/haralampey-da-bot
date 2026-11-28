@@ -1,13 +1,13 @@
 import { getVoiceConnection } from "@discordjs/voice";
-import { ChatInputCommandInteraction, SlashCommandBuilder, Snowflake } from "discord.js";
-import { createListeningStream } from "../../utility/createListeningStream";
+import { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
+import RecordingService from "../../services/recording-service";
 
 export default {
     data: new SlashCommandBuilder()
         .setName('record')
         .setDescription('Start recording'),
 
-    async execute(interaction: ChatInputCommandInteraction, recordable: Set<Snowflake>) {
+    async execute(interaction: ChatInputCommandInteraction, recordingService: RecordingService) {
         const connection = getVoiceConnection(interaction.guildId!);
 
         if (!connection) {
@@ -15,12 +15,7 @@ export default {
             return;
         }
 
-        recordable.add(interaction.user.id);
-
-        if (connection.receiver.speaking.users.has(interaction.user.id)) {
-            console.log("Creating listening stream from record command...");
-            createListeningStream(connection.receiver, interaction.user);
-        }
+        recordingService.addRecordableUser(interaction.guildId!, interaction.user.id);
 
         await interaction.reply('Listening!');
     }

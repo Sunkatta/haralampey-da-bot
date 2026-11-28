@@ -1,4 +1,5 @@
-import { ChatInputCommandInteraction, SlashCommandBuilder, Snowflake } from 'discord.js';
+import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
+import RecordingService from '../../services/recording-service';
 
 export default {
     data: new SlashCommandBuilder()
@@ -11,7 +12,7 @@ export default {
                 .setRequired(true),
         ),
 
-    async execute(interaction: ChatInputCommandInteraction, _: Set<Snowflake>) {
+    async execute(interaction: ChatInputCommandInteraction, _: RecordingService) {
         try {
             const input = interaction.options.getString('input');
 

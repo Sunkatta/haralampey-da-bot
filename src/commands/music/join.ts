@@ -1,6 +1,6 @@
-import { ChannelType, ChatInputCommandInteraction, SlashCommandBuilder, Snowflake } from 'discord.js';
+import { ChannelType, ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import { joinVoiceChannel, getVoiceConnection, entersState, VoiceConnectionStatus } from '@discordjs/voice';
-import { createListeningStream } from '../../utility/createListeningStream';
+import RecordingService from '../../services/recording-service';
 
 export default {
     data: new SlashCommandBuilder()
@@ -14,7 +14,7 @@ export default {
                 .setRequired(true)
         ),
 
-    async execute(interaction: ChatInputCommandInteraction, recordable: Set<Snowflake>) {
+    async execute(interaction: ChatInputCommandInteraction, recordingService: RecordingService) {
         try {
             await interaction.deferReply();
             const channel = interaction.options.getChannel('channel')!;
@@ -39,12 +39,10 @@ export default {
                 const receiver = voiceConnection.receiver;
 
                 receiver.speaking.on('start', async (userId) => {
-                    if (!recordable.has(userId)) return;
-
                     try {
                         const user = await interaction.client.users.fetch(userId);
                         console.log("Creating listening stream from join command...");
-                        createListeningStream(receiver, user);
+                        recordingService.createListeningStream(receiver, interaction.guildId!, user);
                     } catch (error) {
                         console.error('Failed to start recording:', error);
                     }
