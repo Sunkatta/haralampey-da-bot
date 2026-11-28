@@ -16,9 +16,6 @@ dotenv.config({
     path: path.resolve(__dirname, '.env'),
 });
 
-/**
- * The ids of the users that can be recorded by the bot.
- */
 const recordingService = new RecordingService();
 
 // Create a new client instance
