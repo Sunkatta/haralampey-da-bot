@@ -7,7 +7,7 @@ export default {
         .setName('disconnect')
         .setDescription('Disconnect from the current voice channel'),
 
-    async execute(interaction: ChatInputCommandInteraction, _: RecordingService) {
+    async execute(interaction: ChatInputCommandInteraction, recordingService: RecordingService) {
         try {
             await interaction.deferReply();
 
@@ -19,8 +19,8 @@ export default {
                 voiceConnection.destroy();
             }
 
-            await interaction.editReply('Sayonara, losers');
-
+            recordingService.clearRecordableUserByGuildId(interaction.guildId!);
+            await interaction.editReply('Adiós, muchachos!');
         } catch (error) {
             console.error(error);
 
