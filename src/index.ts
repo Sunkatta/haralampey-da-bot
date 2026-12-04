@@ -39,6 +39,7 @@ client.on(Events.VoiceStateUpdate, (oldState, newState) => {
     // Check if the bot has been disconnected from a voice channel
     if (oldState.channel !== null && newState.channel === null) {
         const guildId = oldState.guild.id;
+        console.log('Disconnected. Performing cleanup...');
         recordingService.clearRecordableUsersByGuildId(guildId);
     }
 });

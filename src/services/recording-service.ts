@@ -31,9 +31,13 @@ export default class RecordingService {
         this.recordableUsers.delete(guildId);
     }
 
+    removeRecordableUser(guildId: string, userId: string) {
+        this.recordableUsers.get(guildId)?.delete(userId);
+    }
+
     createListeningStream(receiver: VoiceReceiver, guildId: string, user: User) {
         if (!this.recordableUserExists(guildId, user.id)) {
-            console.warn(`User ${user.id} has not permitted recording.`);
+            // User has not permitted recording so we won't do anything
             return;
         }
 

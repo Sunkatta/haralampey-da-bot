@@ -41,7 +41,6 @@ export default {
                 receiver.speaking.on('start', async (userId) => {
                     try {
                         const user = await interaction.client.users.fetch(userId);
-                        console.log("Creating listening stream from join command...");
                         recordingService.createListeningStream(receiver, interaction.guildId!, user);
                     } catch (error) {
                         console.error('Failed to start recording:', error);
