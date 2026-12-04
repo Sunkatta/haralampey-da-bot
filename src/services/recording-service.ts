@@ -27,7 +27,7 @@ export default class RecordingService {
         this.recordableUsers.get(guildId)?.add(userId);
     }
 
-    clearRecordableUserByGuildId(guildId: string) {
+    clearRecordableUsersByGuildId(guildId: string) {
         this.recordableUsers.delete(guildId);
     }
 

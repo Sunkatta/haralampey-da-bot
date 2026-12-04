@@ -30,6 +30,19 @@ client.once(Events.ClientReady, (readyClient) => {
     console.log(`Ready! Logged in as ${readyClient.user.tag}`);
 });
 
+client.on(Events.VoiceStateUpdate, (oldState, newState) => {
+    // Ignore changes that aren't from the bot itself
+    if (newState.id !== client.user?.id) {
+        return;
+    }
+
+    // Check if the bot has been disconnected from a voice channel
+    if (oldState.channel !== null && newState.channel === null) {
+        const guildId = oldState.guild.id;
+        recordingService.clearRecordableUsersByGuildId(guildId);
+    }
+});
+
 client.login(process.env.BOT_AUTH_TOKEN);
 client.commands = new Collection();
 

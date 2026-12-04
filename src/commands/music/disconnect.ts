@@ -19,7 +19,7 @@ export default {
                 voiceConnection.destroy();
             }
 
-            recordingService.clearRecordableUserByGuildId(interaction.guildId!);
+            recordingService.clearRecordableUsersByGuildId(interaction.guildId!);
             await interaction.editReply('Adiós, muchachos!');
         } catch (error) {
             console.error(error);
