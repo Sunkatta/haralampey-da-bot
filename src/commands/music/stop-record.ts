@@ -1,5 +1,5 @@
 import { getVoiceConnection } from "@discordjs/voice";
-import { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
+import { ChatInputCommandInteraction, MessageFlags, SlashCommandBuilder } from "discord.js";
 import RecordingService from "../../services/recording-service";
 
 export default {
@@ -18,7 +18,7 @@ export default {
 
             recordingService.removeRecordableUser(interaction.guildId!, interaction.user.id);
 
-            await interaction.reply(`No longer listening to the big beautiful voice of \`${interaction.user.displayName}\`...`);
+            await interaction.reply({ content: `Haralampey stopped listening to your big beautiful voice...`, flags: MessageFlags.Ephemeral });
         } catch (error) {
             console.error(error);
 
