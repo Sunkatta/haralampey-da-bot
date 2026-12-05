@@ -1,5 +1,5 @@
 import { ChannelType, ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
-import { joinVoiceChannel, getVoiceConnection, entersState, VoiceConnectionStatus } from '@discordjs/voice';
+import { joinVoiceChannel, getVoiceConnection, entersState, VoiceConnectionStatus, createAudioPlayer } from '@discordjs/voice';
 import RecordingService from '../../services/recording-service';
 
 export default {
@@ -34,14 +34,20 @@ export default {
                 selfMute: false,
             });
 
+            const player = createAudioPlayer();
+            voiceConnection.subscribe(player);
+
+            player.on('error', (error) => {
+                console.error('Audio playback error:', error);
+            });
+
             try {
                 await entersState(voiceConnection, VoiceConnectionStatus.Ready, 20_000);
                 const receiver = voiceConnection.receiver;
 
                 receiver.speaking.on('start', async (userId) => {
                     try {
-                        const user = await interaction.client.users.fetch(userId);
-                        recordingService.createListeningStream(receiver, interaction.guildId!, user);
+                        recordingService.createListeningStream(receiver, interaction.guildId!, userId, player);
                     } catch (error) {
                         console.error('Failed to start recording:', error);
                     }
